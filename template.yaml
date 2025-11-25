@@ -1,0 +1,34 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: CCIP Router Lambda (Single Lambda – Multiple APIs)
+
+Globals:
+  Function:
+    Timeout: 5
+    Runtime: nodejs20.x
+    Architectures:
+      - x86_64
+
+Resources:
+  CcipRouterFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambda-POC/
+      Handler: app.handler    # main router handler
+      Events:
+        CcipApi:
+          Type: Api
+          Properties:
+            Path: /ccip/{proxy+}   # supports unlimited routes
+            Method: ANY            # GET, POST, PUT, PATCH, DELETE all work
+          RootApi:
+            Type: Api
+            Properties:
+              Path: /
+              Method: GET
+
+Outputs:
+  CcipEndpoint:
+    Description: "CCIP API Gateway Endpoint"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/ccip/"
+
